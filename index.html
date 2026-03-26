@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartSchool – Éducation de qualité pour tous</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00C896;
+    --green-dark: #009e78;
+    --green-light: #e6fff8;
+    --blue: #1A6BFF;
+    --blue-light: #e8f0ff;
+    --yellow: #FFD023;
+    --yellow-light: #fffbe6;
+    --red: #FF5656;
+    --purple: #8B5CF6;
+    --bg: #F4F7FB;
+    --white: #ffffff;
+    --text: #1a2233;
+    --text-muted: #6b7a96;
+    --border: #e2e8f0;
+    --shadow: 0 4px 24px rgba(26,107,255,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,107,255,0.14);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans', sans-serif; background:var(--bg); color:var(--text); overflow-x:hidden; }
+
+  /* ── SCREEN SYSTEM ── */
+  .screen { display:none; min-height:100vh; animation: fadeIn .35s ease; }
+  .screen.active { display:flex; flex-direction:column; }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(12px)} to{opacity:1; transform:none} }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background:var(--white);
+    padding:14px 20px;
+    display:flex; align-items:center; gap:12px;
+    border-bottom:1px solid var(--border);
+    position:sticky; top:0; z-index:100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .topbar .back-btn {
+    width:38px; height:38px; border-radius:50%;
+    background:var(--bg); border:none; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px; color:var(--text); transition:.2s;
+  }
+  .topbar .back-btn:hover { background:var(--green-light); color:var(--green-dark); }
+  .topbar h2 { font-family:'Sora', sans-serif; font-size:17px; font-weight:700; flex:1; }
+  .topbar .avatar {
+    width:38px; height:38px; border-radius:50%;
+    background:linear-gradient(135deg,var(--green),var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:700; font-size:14px;
+  }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    background:var(--white);
+    border-top:1px solid var(--border);
+    display:flex; justify-content:space-around;
+    padding:10px 0 16px;
+    position:sticky; bottom:0; z-index:100;
+    box-shadow:0 -4px 20px rgba(0,0,0,.06);
+  }
+  .nav-item {
+    display:flex; flex-direction:column; align-items:center; gap:4px;
+    cursor:pointer; border:none; background:none; padding:6px 16px;
+    border-radius:12px; transition:.2s;
+  }
+  .nav-item .icon { font-size:22px; transition:.2s; }
+  .nav-item .label { font-size:10px; font-weight:600; color:var(--text-muted); transition:.2s; }
+  .nav-item.active .label { color:var(--green-dark); }
+  .nav-item.active .icon { transform:scale(1.2); filter:drop-shadow(0 2px 6px rgba(0,200,150,.4)); }
+
+  /* ════════════════════════════════
+     SCREEN 1 – SPLASH / ACCUEIL CONNEXION
+  ═══════════════════════════════════ */
+  #splash {
+    background: linear-gradient(160deg, #0a1628 0%, #0d2a45 60%, #0e3d3a 100%);
+    align-items:center; justify-content:center;
+    flex-direction:column; gap:0; padding:40px 24px;
+    position:relative; overflow:hidden;
+  }
+  #splash::before {
+    content:'';
+    position:absolute; top:-100px; left:-100px;
+    width:400px; height:400px;
+    background:radial-gradient(circle, rgba(0,200,150,.15) 0%, transparent 70%);
+    border-radius:50%;
+  }
+  #splash::after {
+    content:'';
+    position:absolute; bottom:-80px; right:-80px;
+    width:320px; height:320px;
+    background:radial-gradient(circle, rgba(26,107,255,.15) 0%, transparent 70%);
+    border-radius:50%;
+  }
+  .splash-logo {
+    width:90px; height:90px; border-radius:28px;
+    background:linear-gradient(135deg,var(--green),var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    font-size:42px; margin-bottom:24px;
+    box-shadow:0 8px 32px rgba(0,200,150,.4);
+    animation: pulse 2.5s infinite;
+  }
+  @keyframes pulse { 0%,100%{box-shadow:0 8px 32px rgba(0,200,150,.4)} 50%{box-shadow:0 8px 48px rgba(0,200,150,.7)} }
+  .splash-title { font-family:'Sora',sans-serif; font-size:34px; font-weight:800; color:#fff; text-align:center; line-height:1.1; }
+  .splash-title span { color:var(--green); }
+  .splash-sub { color:rgba(255,255,255,.55); font-size:14px; text-align:center; margin:10px 0 40px; }
+  .splash-tags { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:48px; }
+  .tag {
+    padding:5px 12px; border-radius:99px;
+    font-size:11px; font-weight:600; letter-spacing:.5px;
+  }
+  .tag-green { background:rgba(0,200,150,.15); color:var(--green); border:1px solid rgba(0,200,150,.3); }
+  .tag-blue  { background:rgba(26,107,255,.15); color:#5b9dff; border:1px solid rgba(26,107,255,.3); }
+  .tag-yellow{ background:rgba(255,208,35,.15); color:var(--yellow); border:1px solid rgba(255,208,35,.3); }
+  .btn-primary {
+    width:100%; padding:17px; border-radius:14px;
+    background:linear-gradient(90deg,var(--green),#00e0a8);
+    color:#fff; font-family:'Sora',sans-serif; font-size:16px; font-weight:700;
+    border:none; cursor:pointer; transition:.2s;
+    box-shadow:0 4px 20px rgba(0,200,150,.45);
+    letter-spacing:.3px;
+  }
+  .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(0,200,150,.5); }
+  .btn-secondary {
+    width:100%; padding:16px; border-radius:14px;
+    background:rgba(255,255,255,.07); color:rgba(255,255,255,.8);
+    font-family:'Sora',sans-serif; font-size:15px; font-weight:600;
+    border:1px solid rgba(255,255,255,.12); cursor:pointer; transition:.2s;
+    margin-top:12px;
+  }
+  .btn-secondary:hover { background:rgba(255,255,255,.12); }
+
+  /* ════════════════════════════════
+     SCREEN 2 – INSCRIPTION
+  ═══════════════════════════════════ */
+  #inscription { background:var(--white); }
+  .form-wrap { flex:1; padding:24px 22px; overflow-y:auto; }
+  .form-header { margin-bottom:28px; }
+  .form-header h1 { font-family:'Sora',sans-serif; font-size:26px; font-weight:800; color:var(--text); }
+  .form-header p { color:var(--text-muted); font-size:14px; margin-top:6px; }
+  .role-picker { display:flex; gap:10px; margin-bottom:24px; flex-wrap:wrap; }
+  .role-btn {
+    flex:1; min-width:130px; padding:14px 10px;
+    border-radius:14px; border:2px solid var(--border);
+    background:var(--bg); cursor:pointer; text-align:center; transition:.2s;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .role-btn .role-icon { font-size:26px; }
+  .role-btn .role-label { font-size:12px; font-weight:600; color:var(--text-muted); }
+  .role-btn.selected { border-color:var(--green); background:var(--green-light); }
+  .role-btn.selected .role-label { color:var(--green-dark); }
+  .form-group { margin-bottom:18px; }
+  .form-group label { font-size:13px; font-weight:600; color:var(--text-muted); display:block; margin-bottom:7px; letter-spacing:.3px; }
+  .form-group input, .form-group select {
+    width:100%; padding:14px 16px;
+    border:1.5px solid var(--border); border-radius:12px;
+    font-family:'DM Sans',sans-serif; font-size:15px; color:var(--text);
+    background:var(--bg); outline:none; transition:.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color:var(--green); background:var(--white); box-shadow:0 0 0 3px rgba(0,200,150,.1); }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .form-submit {
+    width:100%; padding:16px; border-radius:14px; margin-top:8px;
+    background:linear-gradient(90deg,var(--green),#00e0a8);
+    color:#fff; font-family:'Sora',sans-serif; font-size:16px; font-weight:700;
+    border:none; cursor:pointer; box-shadow:0 4px 20px rgba(0,200,150,.35);
+    transition:.2s;
+  }
+  .form-submit:hover { transform:translateY(-2px); }
+  .form-link { text-align:center; margin-top:16px; font-size:14px; color:var(--text-muted); }
+  .form-link a { color:var(--green-dark); font-weight:600; cursor:pointer; text-decoration:none; }
+
+  /* ════════════════════════════════
+     SCREEN 3 – CONNEXION
+  ═══════════════════════════════════ */
+  #connexion { background:var(--white); }
+  .login-hero {
+    background:linear-gradient(160deg, #0d2a45, #0e3d3a);
+    padding:48px 24px 36px;
+    display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .login-logo { font-size:48px; }
+  .login-hero h1 { font-family:'Sora',sans-serif; font-size:24px; font-weight:800; color:#fff; }
+  .login-hero p { color:rgba(255,255,255,.55); font-size:13px; }
+  .login-form { padding:28px 22px; flex:1; }
+  .login-form .form-group input { background:var(--bg); }
+  .forgot-link { text-align:right; font-size:13px; color:var(--green-dark); font-weight:600; cursor:pointer; margin-top:-10px; margin-bottom:20px; }
+  .divider { display:flex; align-items:center; gap:10px; margin:20px 0; }
+  .divider span { flex:1; height:1px; background:var(--border); }
+  .divider p { color:var(--text-muted); font-size:13px; }
+  .social-row { display:flex; gap:12px; }
+  .social-btn {
+    flex:1; padding:13px; border-radius:12px; border:1.5px solid var(--border);
+    background:var(--bg); cursor:pointer; font-size:13px; font-weight:600;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    color:var(--text); transition:.2s;
+  }
+  .social-btn:hover { border-color:var(--green); background:var(--green-light); }
+
+  /* ════════════════════════════════
+     SCREEN 4 – TABLEAU DE BORD
+  ═══════════════════════════════════ */
+  #dashboard { background:var(--bg); }
+  .dash-hero {
+    background:linear-gradient(135deg, #0d2a45 0%, #0e3d3a 100%);
+    padding:24px 20px 36px;
+    position:relative; overflow:hidden;
+  }
+  .dash-hero::after {
+    content:''; position:absolute;
+    bottom:-40px; right:-40px;
+    width:160px; height:160px;
+    background:radial-gradient(circle,rgba(0,200,150,.2) 0%,transparent 70%);
+    border-radius:50%;
+  }
+  .dash-greeting { color:rgba(255,255,255,.6); font-size:13px; margin-bottom:4px; }
+  .dash-name { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:#fff; margin-bottom:20px; }
+  .dash-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .stat-card {
+    background:rgba(255,255,255,.1);
+    border-radius:14px; padding:14px 10px; text-align:center;
+    backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.1);
+  }
+  .stat-val { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:#fff; }
+  .stat-label { font-size:10px; color:rgba(255,255,255,.6); margin-top:2px; font-weight:500; }
+  .dash-body { flex:1; padding:20px; overflow-y:auto; display:flex; flex-direction:column; gap:24px; }
+  .section-title {
+    font-family:'Sora',sans-serif; font-size:16px; font-weight:700;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:14px;
+  }
+  .section-title a { color:var(--green-dark); font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+  .progress-card {
+    background:var(--white); border-radius:var(--radius); padding:16px;
+    box-shadow:var(--shadow); display:flex; gap:14px; align-items:center;
+    cursor:pointer; transition:.2s;
+  }
+  .progress-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lg); }
+  .course-icon {
+    width:52px; height:52px; border-radius:14px;
+    display:flex; align-items:center; justify-content:center; font-size:26px;
+    flex-shrink:0;
+  }
+  .ci-green { background:var(--green-light); }
+  .ci-blue  { background:var(--blue-light); }
+  .ci-yellow{ background:var(--yellow-light); }
+  .ci-purple{ background:rgba(139,92,246,.1); }
+  .progress-info { flex:1; }
+  .progress-info h4 { font-size:14px; font-weight:700; margin-bottom:4px; }
+  .progress-info p { font-size:12px; color:var(--text-muted); margin-bottom:8px; }
+  .prog-bar { height:6px; background:var(--bg); border-radius:99px; overflow:hidden; }
+  .prog-fill { height:100%; border-radius:99px; transition:width .8s ease; }
+  .prog-fill.green { background:linear-gradient(90deg,var(--green),#00e0a8); }
+  .prog-fill.blue  { background:linear-gradient(90deg,var(--blue),#6fa3ff); }
+  .prog-fill.yellow{ background:linear-gradient(90deg,var(--yellow),#ffec7a); }
+  .prog-fill.purple{ background:linear-gradient(90deg,var(--purple),#c084fc); }
+  .prog-pct { font-size:12px; font-weight:700; color:var(--text-muted); margin-top:4px; }
+  .quick-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+  .qa-btn {
+    background:var(--white); border-radius:14px; padding:16px 8px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer; transition:.2s; border:1.5px solid var(--border);
+  }
+  .qa-btn:hover { border-color:var(--green); background:var(--green-light); transform:translateY(-2px); }
+  .qa-btn .qa-icon { font-size:26px; }
+  .qa-btn .qa-label { font-size:10px; font-weight:600; color:var(--text-muted); text-align:center; }
+  .notif-item {
+    background:var(--white); border-radius:14px; padding:14px;
+    display:flex; gap:12px; align-items:flex-start;
+    box-shadow:var(--shadow); margin-bottom:10px;
+  }
+  .notif-dot { width:10px; height:10px; border-radius:50%; margin-top:4px; flex-shrink:0; }
+  .notif-dot.green { background:var(--green); }
+  .notif-dot.blue  { background:var(--blue); }
+  .notif-dot.yellow{ background:var(--yellow); }
+  .notif-text h5 { font-size:13px; font-weight:700; margin-bottom:2px; }
+  .notif-text p { font-size:12px; color:var(--text-muted); }
+
+  /* ════════════════════════════════
+     SCREEN 5 – LISTE DES COURS
+  ═══════════════════════════════════ */
+  #cours { background:var(--bg); }
+  .search-bar {
+    padding:16px 20px 0;
+  }
+  .search-input-wrap {
+    background:var(--white); border-radius:14px;
+    display:flex; align-items:center; gap:10px; padding:12px 16px;
+    box-shadow:var(--shadow); border:1.5px solid var(--border);
+  }
+  .search-input-wrap input {
+    flex:1; border:none; outline:none; font-family:'DM Sans',sans-serif;
+    font-size:14px; color:var(--text); background:transparent;
+  }
+  .filter-chips { display:flex; gap:8px; padding:14px 20px 0; overflow-x:auto; scrollbar-width:none; }
+  .chip {
+    padding:6px 16px; border-radius:99px; font-size:12px; font-weight:600;
+    white-space:nowrap; cursor:pointer; transition:.2s;
+    border:1.5px solid var(--border); background:var(--white); color:var(--text-muted);
+  }
+  .chip.active { background:var(--green); color:#fff; border-color:var(--green); }
+  .courses-grid { padding:16px 20px; display:flex; flex-direction:column; gap:14px; flex:1; overflow-y:auto; }
+  .course-card {
+    background:var(--white); border-radius:var(--radius); overflow:hidden;
+    box-shadow:var(--shadow); cursor:pointer; transition:.2s;
+  }
+  .course-card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lg); }
+  .course-card-banner {
+    height:110px; display:flex; align-items:center; justify-content:center; font-size:50px;
+    position:relative;
+  }
+  .course-card-body { padding:16px; }
+  .course-card-body h3 { font-family:'Sora',sans-serif; font-size:15px; font-weight:700; margin-bottom:6px; }
+  .course-meta { display:flex; gap:12px; font-size:12px; color:var(--text-muted); margin-bottom:10px; }
+  .course-meta span { display:flex; align-items:center; gap:4px; }
+  .course-tags { display:flex; gap:6px; flex-wrap:wrap; }
+  .badge {
+    padding:3px 10px; border-radius:99px; font-size:11px; font-weight:600;
+  }
+  .badge-green { background:var(--green-light); color:var(--green-dark); }
+  .badge-blue  { background:var(--blue-light); color:var(--blue); }
+  .badge-yellow{ background:var(--yellow-light); color:#b58a00; }
+
+  /* ════════════════════════════════
+     SCREEN 6 – DETAIL COURS
+  ═══════════════════════════════════ */
+  #detail { background:var(--bg); }
+  .detail-hero {
+    height:180px; display:flex; align-items:center; justify-content:center;
+    font-size:70px; position:relative;
+  }
+  .detail-body { padding:0 20px; flex:1; overflow-y:auto; }
+  .detail-header { background:var(--white); border-radius:var(--radius); padding:20px; margin-top:-24px; position:relative; z-index:2; box-shadow:var(--shadow-lg); margin-bottom:20px; }
+  .detail-header h1 { font-family:'Sora',sans-serif; font-size:20px; font-weight:800; margin-bottom:8px; }
+  .detail-meta { display:flex; gap:14px; font-size:13px; color:var(--text-muted); flex-wrap:wrap; }
+  .detail-meta span { display:flex; align-items:center; gap:4px; }
+  .detail-progress { margin-top:14px; }
+  .detail-progress p { font-size:12px; color:var(--text-muted); margin-bottom:6px; display:flex; justify-content:space-between; }
+  .lessons-list { display:flex; flex-direction:column; gap:10px; margin-bottom:20px; }
+  .lesson-item {
+    background:var(--white); border-radius:14px; padding:16px;
+    display:flex; gap:14px; align-items:center; box-shadow:var(--shadow);
+    cursor:pointer; transition:.2s;
+  }
+  .lesson-item:hover { transform:translateX(4px); }
+  .lesson-num {
+    width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-size:14px; flex-shrink:0;
+  }
+  .lesson-num.done { background:var(--green); color:#fff; }
+  .lesson-num.active { background:var(--blue); color:#fff; }
+  .lesson-num.locked { background:var(--bg); color:var(--text-muted); }
+  .lesson-info h4 { font-size:14px; font-weight:600; margin-bottom:2px; }
+  .lesson-info p { font-size:12px; color:var(--text-muted); }
+  .lesson-status { margin-left:auto; font-size:18px; }
+  .btn-start {
+    width:100%; padding:16px; border-radius:14px; margin-bottom:24px;
+    background:linear-gradient(90deg,var(--green),#00e0a8);
+    color:#fff; font-family:'Sora',sans-serif; font-size:16px; font-weight:700;
+    border:none; cursor:pointer; box-shadow:0 4px 20px rgba(0,200,150,.35);
+    transition:.2s;
+  }
+  .btn-start:hover { transform:translateY(-2px); }
+
+  /* ════════════════════════════════
+     SCREEN 7 – QUIZ
+  ═══════════════════════════════════ */
+  #quiz { background:var(--bg); }
+  .quiz-header { background:var(--white); padding:20px; border-bottom:1px solid var(--border); }
+  .quiz-progress-bar { height:8px; background:var(--bg); border-radius:99px; overflow:hidden; margin-bottom:10px; }
+  .quiz-progress-fill { height:100%; background:linear-gradient(90deg,var(--green),#00e0a8); border-radius:99px; transition:width .5s ease; }
+  .quiz-info { display:flex; justify-content:space-between; align-items:center; }
+  .quiz-info p { font-size:13px; color:var(--text-muted); font-weight:500; }
+  .quiz-timer { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:700; color:var(--red); }
+  .quiz-body { flex:1; padding:24px 20px; overflow-y:auto; }
+  .quiz-q-num { font-size:12px; font-weight:700; color:var(--green-dark); text-transform:uppercase; letter-spacing:.8px; margin-bottom:10px; }
+  .quiz-question { font-family:'Sora',sans-serif; font-size:19px; font-weight:700; line-height:1.4; margin-bottom:28px; }
+  .answer-options { display:flex; flex-direction:column; gap:12px; }
+  .answer-opt {
+    background:var(--white); border-radius:14px; padding:16px 18px;
+    display:flex; align-items:center; gap:14px; cursor:pointer;
+    border:2px solid var(--border); transition:.2s;
+    font-size:15px; font-weight:500;
+  }
+  .answer-opt:hover { border-color:var(--green); background:var(--green-light); }
+  .answer-opt.selected { border-color:var(--blue); background:var(--blue-light); }
+  .answer-opt.correct { border-color:var(--green); background:var(--green-light); }
+  .answer-opt.wrong { border-color:var(--red); background:#fff0f0; }
+  .opt-letter {
+    width:34px; height:34px; border-radius:50%; background:var(--bg);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:700; font-size:13px; flex-shrink:0; transition:.2s;
+  }
+  .answer-opt.selected .opt-letter { background:var(--blue); color:#fff; }
+  .answer-opt.correct .opt-letter { background:var(--green); color:#fff; }
+  .answer-opt.wrong   .opt-letter { background:var(--red); color:#fff; }
+  .quiz-footer { padding:16px 20px 24px; background:var(--white); border-top:1px solid var(--border); }
+  .btn-next {
+    width:100%; padding:16px; border-radius:14px;
+    background:linear-gradient(90deg,var(--blue),#4d90ff);
+    color:#fff; font-family:'Sora',sans-serif; font-size:16px; font-weight:700;
+    border:none; cursor:pointer; transition:.2s; box-shadow:0 4px 16px rgba(26,107,255,.3);
+  }
+  .btn-next:hover { transform:translateY(-2px); }
+  .btn-next:disabled { background:#ccc; box-shadow:none; cursor:not-allowed; transform:none; }
+
+  /* ════════════════════════════════
+     SCREEN 8 – RÉSULTATS QUIZ
+  ═══════════════════════════════════ */
+  #results {
+    background:linear-gradient(160deg, #0d2a45, #0e3d3a);
+    align-items:center; justify-content:center;
+    flex-direction:column; padding:40px 24px; gap:24px;
+    text-align:center;
+  }
+  .results-emoji { font-size:80px; animation: bounceIn .6s ease; }
+  @keyframes bounceIn { 0%{transform:scale(0)} 70%{transform:scale(1.1)} 100%{transform:scale(1)} }
+  .results-title { font-family:'Sora',sans-serif; font-size:28px; font-weight:800; color:#fff; }
+  .results-sub { color:rgba(255,255,255,.6); font-size:15px; }
+  .results-score {
+    background:rgba(255,255,255,.1); border-radius:24px; padding:28px 40px;
+    border:1px solid rgba(255,255,255,.15); width:100%;
+  }
+  .score-big { font-family:'Sora',sans-serif; font-size:56px; font-weight:800; color:var(--green); }
+  .score-label { font-size:14px; color:rgba(255,255,255,.6); margin-top:4px; }
+  .results-breakdown { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; width:100%; }
+  .rb-item { background:rgba(255,255,255,.07); border-radius:14px; padding:16px 10px; }
+  .rb-val { font-family:'Sora',sans-serif; font-size:22px; font-weight:800; color:#fff; }
+  .rb-label { font-size:11px; color:rgba(255,255,255,.5); margin-top:4px; }
+  .btn-home {
+    width:100%; padding:16px; border-radius:14px;
+    background:linear-gradient(90deg,var(--green),#00e0a8);
+    color:#fff; font-family:'Sora',sans-serif; font-size:16px; font-weight:700;
+    border:none; cursor:pointer; box-shadow:0 4px 20px rgba(0,200,150,.4);
+    transition:.2s;
+  }
+  .btn-home:hover { transform:translateY(-2px); }
+  .btn-retry {
+    width:100%; padding:15px; border-radius:14px;
+    background:rgba(255,255,255,.08); color:rgba(255,255,255,.85);
+    font-family:'Sora',sans-serif; font-size:15px; font-weight:600;
+    border:1px solid rgba(255,255,255,.12); cursor:pointer; transition:.2s;
+  }
+  .btn-retry:hover { background:rgba(255,255,255,.14); }
+
+  /* ════════════════════════════════
+     SCREEN 9 – PROFIL
+  ═══════════════════════════════════ */
+  #profil { background:var(--bg); }
+  .profil-hero {
+    background:linear-gradient(135deg, #0d2a45, #0e3d3a);
+    padding:36px 24px 28px; text-align:center; display:flex; flex-direction:column; align-items:center; gap:12px;
+  }
+  .profil-avatar {
+    width:80px; height:80px; border-radius:50%;
+    background:linear-gradient(135deg,var(--green),var(--blue));
+    display:flex; align-items:center; justify-content:center;
+    font-size:36px; font-weight:800; color:#fff;
+    box-shadow:0 4px 20px rgba(0,200,150,.4);
+    border:3px solid rgba(255,255,255,.2);
+  }
+  .profil-name { font-family:'Sora',sans-serif; font-size:20px; font-weight:800; color:#fff; }
+  .profil-role { color:rgba(255,255,255,.55); font-size:13px; }
+  .profil-badges { display:flex; gap:8px; }
+  .profil-body { flex:1; overflow-y:auto; padding:20px; }
+  .profil-section { background:var(--white); border-radius:var(--radius); margin-bottom:16px; overflow:hidden; box-shadow:var(--shadow); }
+  .profil-section-title { padding:14px 18px 10px; font-family:'Sora',sans-serif; font-size:13px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:.5px; border-bottom:1px solid var(--border); }
+  .profil-item {
+    padding:15px 18px; display:flex; align-items:center; gap:14px;
+    border-bottom:1px solid var(--bg); cursor:pointer; transition:.2s;
+  }
+  .profil-item:last-child { border-bottom:none; }
+  .profil-item:hover { background:var(--bg); }
+  .pi-icon { font-size:20px; width:36px; height:36px; border-radius:10px; background:var(--bg); display:flex; align-items:center; justify-content:center; }
+  .pi-text { flex:1; }
+  .pi-text h4 { font-size:14px; font-weight:600; }
+  .pi-text p { font-size:12px; color:var(--text-muted); margin-top:1px; }
+  .pi-arrow { color:var(--text-muted); font-size:18px; }
+  .achievements { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:14px; }
+  .ach { text-align:center; }
+  .ach-icon { font-size:28px; }
+  .ach-name { font-size:10px; font-weight:600; color:var(--text-muted); margin-top:4px; }
+
+  /* Utility */
+  .spacer { flex:1; }
+  .mt-8  { margin-top:8px; }
+  .mt-16 { margin-top:16px; }
+  .fw { width:100%; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     SCREEN 1 — SPLASH
+═══════════════════════════════════ -->
+<div id="splash" class="screen active">
+  <div class="splash-logo">📚</div>
+  <h1 class="splash-title">Smart<span>School</span></h1>
+  <p class="splash-sub">Éducation de qualité pour tous · Burundi</p>
+  <div class="splash-tags">
+    <span class="tag tag-green">ODD 4 – Éducation</span>
+    <span class="tag tag-blue">ODD 9 – Innovation</span>
+    <span class="tag tag-yellow">ODD 5 – Égalité</span>
+  </div>
+  <button class="btn-primary fw" onclick="go('connexion')">Se connecter</button>
+  <button class="btn-secondary fw" onclick="go('inscription')">Créer un compte</button>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 2 — INSCRIPTION
+═══════════════════════════════════ -->
+<div id="inscription" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="go('splash')">←</button>
+    <h2>Créer un compte</h2>
+  </div>
+  <div class="form-wrap">
+    <div class="form-header">
+      <h1>Rejoindre SmartSchool 🎒</h1>
+      <p>Choisis ton rôle pour personnaliser ton expérience</p>
+    </div>
+    <div class="role-picker">
+      <div class="role-btn selected" onclick="selectRole(this)">
+        <span class="role-icon">🧑‍🎓</span>
+        <span class="role-label">Élève</span>
+      </div>
+      <div class="role-btn" onclick="selectRole(this)">
+        <span class="role-icon">👩‍🏫</span>
+        <span class="role-label">Enseignant</span>
+      </div>
+      <div class="role-btn" onclick="selectRole(this)">
+        <span class="role-icon">👨‍👩‍👧</span>
+        <span class="role-label">Parent</span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>PRÉNOM</label><input type="text" placeholder="Noella" value="Noella"></div>
+      <div class="form-group"><label>NOM</label><input type="text" placeholder="ITERITEKA" value="ITERITEKA"></div>
+    </div>
+    <div class="form-group"><label>ADRESSE E-MAIL</label><input type="email" placeholder="noella@smartschool.bi"></div>
+    <div class="form-group"><label>MOT DE PASSE</label><input type="password" placeholder="••••••••"></div>
+    <div class="form-group">
+      <label>CLASSE / NIVEAU</label>
+      <select>
+        <option>Sélectionner une classe</option>
+        <option selected>6ème année primaire</option>
+        <option>1ère secondaire</option>
+        <option>2ème secondaire</option>
+        <option>3ème secondaire</option>
+        <option>4ème secondaire</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>ÉCOLE</label>
+      <select>
+        <option>Sélectionner une école</option>
+        <option selected>École Primaire Nyakabiga – Bujumbura</option>
+        <option>Lycée de Gitega</option>
+        <option>École Rurale de Muyinga</option>
+      </select>
+    </div>
+    <button class="form-submit" onclick="go('dashboard')">Créer mon compte →</button>
+    <p class="form-link">Déjà inscrit ? <a onclick="go('connexion')">Se connecter</a></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 3 — CONNEXION
+═══════════════════════════════════ -->
+<div id="connexion" class="screen">
+  <div class="login-hero">
+    <div class="login-logo">📚</div>
+    <h1>SmartSchool</h1>
+    <p>Bienvenue ! Connecte-toi pour continuer</p>
+  </div>
+  <div class="login-form">
+    <div class="form-group"><label>E-MAIL OU IDENTIFIANT</label><input type="email" placeholder="noella@smartschool.bi" value="noella@smartschool.bi"></div>
+    <div class="form-group"><label>MOT DE PASSE</label><input type="password" placeholder="••••••••" value="••••••••"></div>
+    <p class="forgot-link">Mot de passe oublié ?</p>
+    <button class="form-submit" onclick="go('dashboard')">Se connecter →</button>
+    <div class="divider"><span></span><p>ou continuer avec</p><span></span></div>
+    <div class="social-row">
+      <button class="social-btn" onclick="go('dashboard')">🌍 Google</button>
+      <button class="social-btn" onclick="go('dashboard')">📱 Téléphone</button>
+    </div>
+    <p class="form-link mt-8">Pas encore inscrit ? <a onclick="go('inscription')">Créer un compte</a></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 4 — TABLEAU DE BORD
+═══════════════════════════════════ -->
+<div id="dashboard" class="screen">
+  <div class="dash-hero">
+    <div class="topbar" style="background:transparent;border:none;box-shadow:none;padding:0 0 16px;">
+      <div>
+        <p class="dash-greeting">Bonjour 👋</p>
+        <p class="dash-name">Noella ITERITEKA</p>
+      </div>
+      <div class="spacer"></div>
+      <div style="font-size:22px;cursor:pointer;">🔔</div>
+      <div class="avatar" style="cursor:pointer;" onclick="go('profil')">NI</div>
+    </div>
+    <div class="dash-stats">
+      <div class="stat-card"><div class="stat-val">4</div><div class="stat-label">Cours actifs</div></div>
+      <div class="stat-card"><div class="stat-val">78%</div><div class="stat-label">Moyenne</div></div>
+      <div class="stat-card"><div class="stat-val">12</div><div class="stat-label">Quiz réussis</div></div>
+    </div>
+  </div>
+  <div class="dash-body">
+    <div>
+      <div class="section-title">Actions rapides <a>Voir tout</a></div>
+      <div class="quick-actions">
+        <div class="qa-btn" onclick="go('cours')"><span class="qa-icon">📖</span><span class="qa-label">Mes cours</span></div>
+        <div class="qa-btn" onclick="go('quiz')"><span class="qa-icon">✏️</span><span class="qa-label">Quiz</span></div>
+        <div class="qa-btn"><span class="qa-icon">📚</span><span class="qa-label">Biblio.</span></div>
+        <div class="qa-btn"><span class="qa-icon">💬</span><span class="qa-label">Messages</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Continuer l'apprentissage <a onclick="go('cours')">Tout voir</a></div>
+      <div class="progress-card" onclick="go('detail')">
+        <div class="course-icon ci-green">➕</div>
+        <div class="progress-info">
+          <h4>Mathématiques – 6e année</h4>
+          <p>Fractions et nombres décimaux</p>
+          <div class="prog-bar"><div class="prog-fill green" style="width:65%"></div></div>
+          <p class="prog-pct">65% complété</p>
+        </div>
+      </div>
+      <div class="progress-card mt-8" onclick="go('detail')">
+        <div class="course-icon ci-blue">🌍</div>
+        <div class="progress-info">
+          <h4>Sciences – Environnement</h4>
+          <p>La déforestation au Burundi</p>
+          <div class="prog-bar"><div class="prog-fill blue" style="width:40%"></div></div>
+          <p class="prog-pct">40% complété</p>
+        </div>
+      </div>
+      <div class="progress-card mt-8" onclick="go('detail')">
+        <div class="course-icon ci-yellow">📝</div>
+        <div class="progress-info">
+          <h4>Français – Expression écrite</h4>
+          <p>La rédaction et la dissertation</p>
+          <div class="prog-bar"><div class="prog-fill yellow" style="width:82%"></div></div>
+          <p class="prog-pct">82% complété</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">Notifications récentes</div>
+      <div class="notif-item"><div class="notif-dot green"></div><div class="notif-text"><h5>Nouveau cours disponible</h5><p>Leçon 5 : Les fractions · il y a 2h</p></div></div>
+      <div class="notif-item"><div class="notif-dot blue"></div><div class="notif-text"><h5>Quiz à compléter</h5><p>Sciences – Chapitre 3 · Échéance demain</p></div></div>
+      <div class="notif-item"><div class="notif-dot yellow"></div><div class="notif-text"><h5>Message de l'enseignant</h5><p>M. Hakizimana a partagé un document · 1 jour</p></div></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="go('dashboard')"><span class="icon">🏠</span><span class="label">Accueil</span></button>
+    <button class="nav-item" onclick="go('cours')"><span class="icon">📖</span><span class="label">Cours</span></button>
+    <button class="nav-item" onclick="go('quiz')"><span class="icon">✏️</span><span class="label">Quiz</span></button>
+    <button class="nav-item" onclick="go('profil')"><span class="icon">👤</span><span class="label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 5 — LISTE DES COURS
+═══════════════════════════════════ -->
+<div id="cours" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="go('dashboard')">←</button>
+    <h2>Mes Cours</h2>
+    <div class="avatar">NI</div>
+  </div>
+  <div class="search-bar">
+    <div class="search-input-wrap">
+      <span>🔍</span>
+      <input type="text" placeholder="Rechercher un cours…">
+    </div>
+  </div>
+  <div class="filter-chips">
+    <span class="chip active">Tous</span>
+    <span class="chip">Mathématiques</span>
+    <span class="chip">Sciences</span>
+    <span class="chip">Français</span>
+    <span class="chip">Histoire-Géo</span>
+    <span class="chip">Informatique</span>
+  </div>
+  <div class="courses-grid">
+    <div class="course-card" onclick="go('detail')">
+      <div class="course-card-banner" style="background:linear-gradient(135deg,#e6fff8,#b3ffe8)">➕</div>
+      <div class="course-card-body">
+        <h3>Mathématiques – 6e année</h3>
+        <div class="course-meta"><span>📚 8 leçons</span><span>⏱ 4h 30min</span><span>⭐ 4.8</span></div>
+        <div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill green" style="width:65%"></div></div>
+        <div class="course-tags"><span class="badge badge-green">En cours</span><span class="badge badge-blue">Niveau 6</span></div>
+      </div>
+    </div>
+    <div class="course-card" onclick="go('detail')">
+      <div class="course-card-banner" style="background:linear-gradient(135deg,#e8f0ff,#c4d9ff)">🌍</div>
+      <div class="course-card-body">
+        <h3>Sciences – Environnement & Écologie</h3>
+        <div class="course-meta"><span>📚 6 leçons</span><span>⏱ 3h 00min</span><span>⭐ 4.6</span></div>
+        <div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill blue" style="width:40%"></div></div>
+        <div class="course-tags"><span class="badge badge-blue">En cours</span><span class="badge badge-yellow">ODD 13</span></div>
+      </div>
+    </div>
+    <div class="course-card" onclick="go('detail')">
+      <div class="course-card-banner" style="background:linear-gradient(135deg,#fffbe6,#fff0a0)">📝</div>
+      <div class="course-card-body">
+        <h3>Français – Expression écrite</h3>
+        <div class="course-meta"><span>📚 5 leçons</span><span>⏱ 2h 15min</span><span>⭐ 4.7</span></div>
+        <div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill yellow" style="width:82%"></div></div>
+        <div class="course-tags"><span class="badge badge-yellow">Presque fini</span></div>
+      </div>
+    </div>
+    <div class="course-card" onclick="go('detail')">
+      <div class="course-card-banner" style="background:linear-gradient(135deg,#f3e8ff,#ddbfff)">🗺️</div>
+      <div class="course-card-body">
+        <h3>Histoire-Géographie du Burundi</h3>
+        <div class="course-meta"><span>📚 7 leçons</span><span>⏱ 3h 45min</span><span>⭐ 4.5</span></div>
+        <div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill purple" style="width:20%"></div></div>
+        <div class="course-tags"><span class="badge" style="background:#f3e8ff;color:#7c3aed">Débuté</span></div>
+      </div>
+    </div>
+    <div class="course-card" onclick="go('detail')">
+      <div class="course-card-banner" style="background:linear-gradient(135deg,#fff0f0,#ffd0d0)">💻</div>
+      <div class="course-card-body">
+        <h3>Informatique – Initiation au numérique</h3>
+        <div class="course-meta"><span>📚 10 leçons</span><span>⏱ 5h 00min</span><span>⭐ 4.9</span></div>
+        <div class="prog-bar" style="margin-bottom:6px"><div class="prog-fill" style="width:0%;background:var(--border)"></div></div>
+        <div class="course-tags"><span class="badge" style="background:#ffeaea;color:#e53e3e">Non débuté</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="go('dashboard')"><span class="icon">🏠</span><span class="label">Accueil</span></button>
+    <button class="nav-item active" onclick="go('cours')"><span class="icon">📖</span><span class="label">Cours</span></button>
+    <button class="nav-item" onclick="go('quiz')"><span class="icon">✏️</span><span class="label">Quiz</span></button>
+    <button class="nav-item" onclick="go('profil')"><span class="icon">👤</span><span class="label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 6 — DETAIL COURS
+═══════════════════════════════════ -->
+<div id="detail" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="go('cours')">←</button>
+    <h2>Détail du cours</h2>
+    <div style="font-size:20px;cursor:pointer">🔖</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;">
+    <div class="detail-hero" style="background:linear-gradient(135deg,#e6fff8,#b3ffe8)">➕</div>
+    <div class="detail-body">
+      <div class="detail-header">
+        <h1>Mathématiques – Fractions et nombres décimaux</h1>
+        <div class="detail-meta"><span>📚 8 leçons</span><span>⏱ 4h 30min</span><span>👩‍🏫 M. Hakizimana</span><span>⭐ 4.8 (124 avis)</span></div>
+        <div class="detail-progress">
+          <p><span>Progression</span><span style="font-weight:700;color:var(--green-dark)">65%</span></p>
+          <div class="prog-bar"><div class="prog-fill green" style="width:65%"></div></div>
+        </div>
+      </div>
+      <div class="section-title">Programme du cours</div>
+      <div class="lessons-list">
+        <div class="lesson-item">
+          <div class="lesson-num done">1</div>
+          <div class="lesson-info"><h4>Introduction aux fractions</h4><p>15 min · Théorie + exercices</p></div>
+          <div class="lesson-status">✅</div>
+        </div>
+        <div class="lesson-item">
+          <div class="lesson-num done">2</div>
+          <div class="lesson-info"><h4>Numérateur et dénominateur</h4><p>20 min · Vidéo + quiz</p></div>
+          <div class="lesson-status">✅</div>
+        </div>
+        <div class="lesson-item">
+          <div class="lesson-num done">3</div>
+          <div class="lesson-info"><h4>Fractions équivalentes</h4><p>25 min · Exercices pratiques</p></div>
+          <div class="lesson-status">✅</div>
+        </div>
+        <div class="lesson-item">
+          <div class="lesson-num done">4</div>
+          <div class="lesson-info"><h4>Simplification des fractions</h4><p>20 min · Exercices</p></div>
+          <div class="lesson-status">✅</div>
+        </div>
+        <div class="lesson-item" style="border:2px solid var(--blue);border-radius:14px;">
+          <div class="lesson-num active">5</div>
+          <div class="lesson-info"><h4>Addition de fractions</h4><p>30 min · En cours</p></div>
+          <div class="lesson-status">▶️</div>
+        </div>
+        <div class="lesson-item" style="opacity:.5">
+          <div class="lesson-num locked">6</div>
+          <div class="lesson-info"><h4>Soustraction de fractions</h4><p>30 min · Verrouillé</p></div>
+          <div class="lesson-status">🔒</div>
+        </div>
+        <div class="lesson-item" style="opacity:.5">
+          <div class="lesson-num locked">7</div>
+          <div class="lesson-info"><h4>Nombres décimaux</h4><p>35 min · Verrouillé</p></div>
+          <div class="lesson-status">🔒</div>
+        </div>
+        <div class="lesson-item" style="opacity:.5">
+          <div class="lesson-num locked">8</div>
+          <div class="lesson-info"><h4>Quiz final + Évaluation</h4><p>40 min · Verrouillé</p></div>
+          <div class="lesson-status">🏆</div>
+        </div>
+      </div>
+      <button class="btn-start" onclick="go('quiz')">Continuer la leçon 5 →</button>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="go('dashboard')"><span class="icon">🏠</span><span class="label">Accueil</span></button>
+    <button class="nav-item active" onclick="go('cours')"><span class="icon">📖</span><span class="label">Cours</span></button>
+    <button class="nav-item" onclick="go('quiz')"><span class="icon">✏️</span><span class="label">Quiz</span></button>
+    <button class="nav-item" onclick="go('profil')"><span class="icon">👤</span><span class="label">Profil</span></button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 7 — QUIZ
+═══════════════════════════════════ -->
+<div id="quiz" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quizBar" style="width:20%"></div></div>
+    <div class="quiz-info">
+      <p id="quizProgress">Question 1 sur 5</p>
+      <div class="quiz-timer">⏱ <span id="timerDisplay">02:00</span></div>
+    </div>
+  </div>
+  <div class="quiz-body">
+    <div id="quizContent">
+      <p class="quiz-q-num" id="qNum">Question 1 / 5</p>
+      <p class="quiz-question" id="qText">Qu'est-ce qu'une fraction équivalente ?</p>
+      <div class="answer-options" id="qOptions"></div>
+    </div>
+  </div>
+  <div class="quiz-footer">
+    <button class="btn-next" id="nextBtn" disabled onclick="nextQuestion()">Valider →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 8 — RÉSULTATS
+═══════════════════════════════════ -->
+<div id="results" class="screen">
+  <div class="results-emoji" id="resEmoji">🎉</div>
+  <h2 class="results-title" id="resTitle">Excellent travail !</h2>
+  <p class="results-sub" id="resSub">Tu as terminé le quiz de Mathématiques</p>
+  <div class="results-score"><div class="score-big" id="scoreDisplay">4/5</div><div class="score-label">Score final</div></div>
+  <div class="results-breakdown">
+    <div class="rb-item"><div class="rb-val" id="rbCorrect">4</div><div class="rb-label">Correctes</div></div>
+    <div class="rb-item"><div class="rb-val" id="rbWrong">1</div><div class="rb-label">Incorrectes</div></div>
+    <div class="rb-item"><div class="rb-val" id="rbTime">1:32</div><div class="rb-label">Temps</div></div>
+  </div>
+  <button class="btn-home fw" onclick="go('dashboard')">Retour à l'accueil 🏠</button>
+  <button class="btn-retry fw" onclick="restartQuiz();go('quiz')">Refaire le quiz 🔄</button>
+</div>
+
+<!-- ══════════════════════════════════
+     SCREEN 9 — PROFIL
+═══════════════════════════════════ -->
+<div id="profil" class="screen">
+  <div class="topbar">
+    <button class="back-btn" onclick="go('dashboard')">←</button>
+    <h2>Mon Profil</h2>
+    <div style="font-size:20px;cursor:pointer">⚙️</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;">
+    <div class="profil-hero">
+      <div class="profil-avatar">NI</div>
+      <p class="profil-name">Noella ITERITEKA</p>
+      <p class="profil-role">Élève · 6ème année primaire</p>
+      <div class="profil-badges">
+        <span class="tag tag-green">École Primaire Nyakabiga</span>
+      </div>
+    </div>
+    <div class="profil-body">
+      <div class="profil-section">
+        <div class="profil-section-title">🏆 Badges & Réussites</div>
+        <div class="achievements">
+          <div class="ach"><div class="ach-icon">⭐</div><div class="ach-name">Première note</div></div>
+          <div class="ach"><div class="ach-icon">🔥</div><div class="ach-name">7 jours streak</div></div>
+          <div class="ach"><div class="ach-icon">📚</div><div class="ach-name">5 cours finis</div></div>
+          <div class="ach"><div class="ach-icon">🏅</div><div class="ach-name">Top 10%</div></div>
+        </div>
+      </div>
+      <div class="profil-section">
+        <div class="profil-section-title">📊 Mes statistiques</div>
+        <div class="profil-item"><div class="pi-icon">📖</div><div class="pi-text"><h4>Cours suivis</h4><p>4 cours en cours · 2 terminés</p></div><div class="pi-arrow">›</div></div>
+        <div class="profil-item"><div class="pi-icon">✏️</div><div class="pi-text"><h4>Quiz réalisés</h4><p>12 quiz · 78% de réussite moyenne</p></div><div class="pi-arrow">›</div></div>
+        <div class="profil-item"><div class="pi-icon">⏱</div><div class="pi-text"><h4>Temps d'apprentissage</h4><p>18h 45min au total</p></div><div class="pi-arrow">›</div></div>
+      </div>
+      <div class="profil-section">
+        <div class="profil-section-title">⚙️ Paramètres</div>
+        <div class="profil-item"><div class="pi-icon">👤</div><div class="pi-text"><h4>Modifier le profil</h4><p>Nom, photo, classe</p></div><div class="pi-arrow">›</div></div>
+        <div class="profil-item"><div class="pi-icon">🔔</div><div class="pi-text"><h4>Notifications</h4><p>Cours, rappels, messages</p></div><div class="pi-arrow">›</div></div>
+        <div class="profil-item"><div class="pi-icon">🌐</div><div class="pi-text"><h4>Langue</h4><p>Français</p></div><div class="pi-arrow">›</div></div>
+        <div class="profil-item" onclick="go('splash')"><div class="pi-icon" style="background:#fff0f0">🚪</div><div class="pi-text" style="color:var(--red)"><h4 style="color:var(--red)">Se déconnecter</h4></div><div class="pi-arrow">›</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="go('dashboard')"><span class="icon">🏠</span><span class="label">Accueil</span></button>
+    <button class="nav-item" onclick="go('cours')"><span class="icon">📖</span><span class="label">Cours</span></button>
+    <button class="nav-item" onclick="go('quiz')"><span class="icon">✏️</span><span class="label">Quiz</span></button>
+    <button class="nav-item active" onclick="go('profil')"><span class="icon">👤</span><span class="label">Profil</span></button>
+  </div>
+</div>
+
+<script>
+// ── NAVIGATION ──
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'quiz') { restartQuiz(); startTimer(); }
+  else { stopTimer(); }
+}
+
+// ── ROLE SELECTOR ──
+function selectRole(el) {
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── QUIZ ENGINE ──
+const questions = [
+  {
+    q: "Qu'est-ce qu'une fraction équivalente ?",
+    opts: ["Une fraction avec le même numérateur", "Une fraction qui représente la même valeur", "Une fraction avec le même dénominateur", "Une fraction négative"],
+    correct: 1
+  },
+  {
+    q: "Quel est le résultat de ½ + ¼ ?",
+    opts: ["2/6", "3/4", "1/6", "3/8"],
+    correct: 1
+  },
+  {
+    q: "Comment simplifie-t-on la fraction 6/9 ?",
+    opts: ["3/4", "2/3", "1/2", "4/6"],
+    correct: 1
+  },
+  {
+    q: "0,75 est égal à quelle fraction ?",
+    opts: ["3/5", "7/10", "3/4", "1/4"],
+    correct: 2
+  },
+  {
+    q: "Quel est le numérateur dans la fraction 5/8 ?",
+    opts: ["8", "13", "5", "3"],
+    correct: 2
+  }
+];
+let currentQ = 0, score = 0, answered = false, timerInterval = null, timeLeft = 120, timeUsed = 0;
+const letters = ['A','B','C','D'];
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('quizBar').style.width = ((currentQ+1)/questions.length*100)+'%';
+  document.getElementById('quizProgress').textContent = `Question ${currentQ+1} sur ${questions.length}`;
+  document.getElementById('qNum').textContent = `Question ${currentQ+1} / ${questions.length}`;
+  document.getElementById('qText').textContent = q.q;
+  const opts = document.getElementById('qOptions');
+  opts.innerHTML = q.opts.map((o,i) => `
+    <div class="answer-opt" onclick="selectAnswer(${i})">
+      <span class="opt-letter">${letters[i]}</span>
+      ${o}
+    </div>`).join('');
+  document.getElementById('nextBtn').disabled = true;
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const opts = document.querySelectorAll('.answer-opt');
+  opts[idx].classList.add(idx === q.correct ? 'correct' : 'wrong');
+  if (idx !== q.correct) opts[q.correct].classList.add('correct');
+  if (idx === q.correct) score++;
+  document.getElementById('nextBtn').disabled = false;
+  document.getElementById('nextBtn').textContent = currentQ < questions.length-1 ? 'Question suivante →' : 'Voir mes résultats 🏆';
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ >= questions.length) { showResults(); return; }
+  renderQuestion();
+}
+
+function showResults() {
+  stopTimer();
+  const pct = Math.round(score/questions.length*100);
+  document.getElementById('resEmoji').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '💪';
+  document.getElementById('resTitle').textContent = pct >= 80 ? 'Excellent travail !' : pct >= 60 ? 'Bon travail !' : 'Continue à pratiquer !';
+  document.getElementById('scoreDisplay').textContent = `${score}/${questions.length}`;
+  document.getElementById('rbCorrect').textContent = score;
+  document.getElementById('rbWrong').textContent = questions.length - score;
+  const used = 120 - timeLeft;
+  document.getElementById('rbTime').textContent = `${Math.floor(used/60)}:${String(used%60).padStart(2,'0')}`;
+  go('results');
+}
+
+function restartQuiz() {
+  currentQ = 0; score = 0; answered = false; timeLeft = 120;
+  renderQuestion();
+}
+
+// ── TIMER ──
+function startTimer() {
+  stopTimer();
+  timeLeft = 120;
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    document.getElementById('timerDisplay').textContent =
+      `${String(Math.floor(timeLeft/60)).padStart(2,'0')}:${String(timeLeft%60).padStart(2,'0')}`;
+    if (timeLeft <= 0) { stopTimer(); showResults(); }
+  }, 1000);
+}
+function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+
+// Init
+renderQuestion();
+</script>
+</body>
+</html>
